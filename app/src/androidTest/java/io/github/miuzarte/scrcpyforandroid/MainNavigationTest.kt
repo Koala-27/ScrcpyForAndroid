@@ -1,11 +1,14 @@
 package io.github.miuzarte.scrcpyforandroid
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
@@ -18,13 +21,20 @@ class MainNavigationTest {
 
     @Test
     fun mainNavigationShowsDeviceAndSettingsTabsOnly() {
-        compose.onNode(hasClickAction() and hasText("设备")).assertIsDisplayed()
-        compose.onNodeWithText("终端").assertDoesNotExist()
-        compose.onNodeWithText("文件").assertDoesNotExist()
+        compose.onNodeWithTag("main-tab-Devices").assertIsDisplayed()
+        assertRemovedTabsAreAbsent()
 
-        compose.onNode(hasClickAction() and hasText("设置")).performClick()
+        compose.onNodeWithTag("main-tab-Settings").performTouchInput { click() }
         compose.onNodeWithText("主题").assertIsDisplayed()
-        compose.onNodeWithText("终端").assertDoesNotExist()
-        compose.onNodeWithText("文件").assertDoesNotExist()
+        assertRemovedTabsAreAbsent()
+    }
+
+    private fun assertRemovedTabsAreAbsent() {
+        for (label in listOf("终端", "文件")) {
+            compose.onAllNodes(
+                hasText(label) or hasContentDescription(label),
+                useUnmergedTree = true,
+            ).assertCountEquals(0)
+        }
     }
 }

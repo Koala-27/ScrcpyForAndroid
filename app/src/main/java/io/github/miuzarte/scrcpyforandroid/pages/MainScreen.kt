@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -428,6 +429,7 @@ fun MainScreen() {
                                         onClick = { navigateToTab(tab) },
                                         icon = tab.icon,
                                         label = tab.label,
+                                        modifier = Modifier.testTag("main-tab-${tab.name}"),
                                     )
                                 }
                             }
@@ -515,7 +517,9 @@ fun MainScreen() {
                             tabs.forEach { tab ->
                                 FloatingBottomBarItem(
                                     onClick = { navigateToTab(tab) },
-                                    modifier = Modifier.defaultMinSize(minWidth = 76.dp),
+                                    modifier = Modifier
+                                        .testTag("main-tab-${tab.name}")
+                                        .defaultMinSize(minWidth = 76.dp),
                                 ) {
                                     Icon(
                                         imageVector = tab.icon,
