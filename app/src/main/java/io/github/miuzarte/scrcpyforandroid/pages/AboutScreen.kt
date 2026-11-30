@@ -18,7 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -48,7 +47,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import io.github.miuzarte.scrcpyforandroid.BuildConfig
 import io.github.miuzarte.scrcpyforandroid.pages.effect.BgEffectBackground
-import io.github.miuzarte.scrcpyforandroid.services.AppUpdateChecker
 import io.github.miuzarte.scrcpyforandroid.ui.LocalEnableBlur
 import io.github.miuzarte.scrcpyforandroid.ui.rememberBlurBackdrop
 import kotlinx.coroutines.flow.onEach
@@ -75,6 +73,9 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
 import top.yukonga.miuix.kmp.theme.MiuixTheme.textStyles
 import java.util.Locale.getDefault
 
+private const val REPO_URL = "https://github.com/Miuzarte/ScrcpyForAndroid"
+private const val RELEASES_URL = "$REPO_URL/releases"
+
 @Composable
 internal fun AboutScreen() {
     val navigator = LocalRootNavigator.current
@@ -83,10 +84,6 @@ internal fun AboutScreen() {
     val topAppBarScrollBehavior = MiuixScrollBehavior()
     val lazyListState = rememberLazyListState()
     var logoHeightPx by remember { mutableIntStateOf(0) }
-
-    LaunchedEffect(Unit) {
-        AppUpdateChecker.ensureChecked(BuildConfig.VERSION_NAME)
-    }
 
     val scrollProgress by remember {
         derivedStateOf {
@@ -146,7 +143,6 @@ private fun AboutContent(
     onLogoHeightChanged: (Int) -> Unit,
 ) {
     val context = LocalContext.current
-    val updateState by AppUpdateChecker.state.collectAsState()
     val backdrop = rememberLayerBackdrop()
     var isOs3Effect by remember { mutableStateOf(true) }
     val blurEnabled = remember(enableBlur) { enableBlur && isRenderEffectSupported() }
@@ -160,15 +156,6 @@ private fun AboutContent(
     var projectNameProgress by remember { mutableFloatStateOf(0f) }
     var versionCodeProgress by remember { mutableFloatStateOf(0f) }
     var initialLogoAreaY by remember { mutableFloatStateOf(0f) }
-
-    val (releaseStatusText, releasesUrl) = remember(updateState) {
-        when (val state = updateState) {
-            AppUpdateChecker.State.Idle -> null to AppUpdateChecker.RELEASES_URL
-            AppUpdateChecker.State.Checking -> "..." to AppUpdateChecker.RELEASES_URL
-            is AppUpdateChecker.State.Ready -> state.release.latestVersion to state.release.htmlUrl
-            is AppUpdateChecker.State.Error -> "错误" to AppUpdateChecker.RELEASES_URL
-        }
-    }
 
     LaunchedEffect(lazyListState) {
         snapshotFlow { lazyListState.firstVisibleItemScrollOffset }
@@ -290,7 +277,7 @@ private fun AboutContent(
                 textAlign = TextAlign.Center,
             )
             Text(
-                text = AppUpdateChecker.REPO_URL.removePrefix("https://"),
+                text = REPO_URL.removePrefix("https://"),
                 modifier = Modifier
                     .fillMaxWidth()
                     .graphicsLayer {
@@ -365,24 +352,15 @@ private fun AboutContent(
                             },
                             onClick = {
                                 context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, AppUpdateChecker.REPO_URL.toUri())
+                                    Intent(Intent.ACTION_VIEW, REPO_URL.toUri())
                                 )
                             },
                         )
                         ArrowPreference(
                             title = "版本发布",
-                            endActions = {
-                                releaseStatusText?.let {
-                                    Text(
-                                        text = it,
-                                        fontSize = textStyles.body2.fontSize,
-                                        color = colorScheme.onSurfaceVariantActions,
-                                    )
-                                }
-                            },
                             onClick = {
                                 context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, releasesUrl.toUri())
+                                    Intent(Intent.ACTION_VIEW, RELEASES_URL.toUri())
                                 )
                             },
                         )

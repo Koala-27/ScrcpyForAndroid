@@ -41,7 +41,6 @@ import io.github.miuzarte.scrcpyforandroid.scaffolds.SuperSlider
 import io.github.miuzarte.scrcpyforandroid.scaffolds.SuperTextField
 import io.github.miuzarte.scrcpyforandroid.scrcpy.Scrcpy
 import io.github.miuzarte.scrcpyforandroid.services.AppRuntime
-import io.github.miuzarte.scrcpyforandroid.services.AppUpdateChecker
 import io.github.miuzarte.scrcpyforandroid.services.LocalSnackbarController
 import io.github.miuzarte.scrcpyforandroid.storage.AppSettings
 import io.github.miuzarte.scrcpyforandroid.storage.AppSettings.FullscreenVirtualButtonDock
@@ -136,7 +135,6 @@ fun SettingsPage(
     onOpenReorderDevices: () -> Unit,
 ) {
     val context = LocalContext.current
-    val updateState by AppUpdateChecker.state.collectAsState()
 
     val taskScope = remember { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
     val scope = rememberCoroutineScope()
@@ -196,24 +194,6 @@ fun SettingsPage(
         )
     }
 
-    val updateSummary = remember(updateState) {
-        "当前版本 ${BuildConfig.VERSION_NAME}" + when (val state = updateState) {
-            AppUpdateChecker.State.Idle -> ""
-            AppUpdateChecker.State.Checking -> "，正在检查更新"
-            AppUpdateChecker.State.Error -> "，检查更新失败"
-
-            is AppUpdateChecker.State.Ready -> when {
-                state.release.hasUpdate ->
-                    "，发现新版本 ${state.release.latestVersion}"
-
-                state.release.currentVersion == state.release.latestVersion.removePrefix("v")
-                        || state.release.currentVersion == state.release.latestVersion ->
-                    "，已是最新版本"
-
-                else -> "，高于最新发布版本 ${state.release.latestVersion}"
-            }
-        }
-    }
     val listState = rememberSaveable(saver = LazyListState.Saver) {
         LazyListState()
     }
@@ -978,7 +958,7 @@ fun SettingsPage(
             Card {
                 ArrowPreference(
                     title = "关于",
-                    summary = updateSummary,
+                    summary = "当前版本 ${BuildConfig.VERSION_NAME}",
                     onClick = { navigator.push(RootScreen.About) },
                 )
             }

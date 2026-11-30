@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
-import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.miuzarte.scrcpyforandroid.scrcpy.Scrcpy
 import kotlinx.coroutines.flow.StateFlow
@@ -264,10 +263,6 @@ class AppSettings(context: Context) : Settings(context, "AppSettings") {
             booleanPreferencesKey("file_manager_sort_descending"),
             false,
         )
-        val LAST_UPDATE_CHECK_AT = Pair(
-            longPreferencesKey("last_update_check_at"),
-            0L,
-        )
         val CLEAR_LOGS_ON_EXIT = Pair(
             booleanPreferencesKey("clear_logs_on_exit"),
             true,
@@ -336,7 +331,6 @@ class AppSettings(context: Context) : Settings(context, "AppSettings") {
 
         val fileManagerSortBy: String,
         val fileManagerSortDescending: Boolean,
-        val lastUpdateCheckAt: Long,
         val clearLogsOnExit: Boolean,
         val hideDeviceLogs: Boolean,
     ) : Parcelable {
@@ -399,7 +393,6 @@ class AppSettings(context: Context) : Settings(context, "AppSettings") {
 
         bundleField(FILE_MANAGER_SORT_BY) { it.fileManagerSortBy },
         bundleField(FILE_MANAGER_SORT_DESCENDING) { it.fileManagerSortDescending },
-        bundleField(LAST_UPDATE_CHECK_AT) { it.lastUpdateCheckAt },
         bundleField(CLEAR_LOGS_ON_EXIT) { it.clearLogsOnExit },
         bundleField(HIDE_DEVICE_LOGS) { it.hideDeviceLogs },
     )
@@ -466,7 +459,6 @@ class AppSettings(context: Context) : Settings(context, "AppSettings") {
         passwordRequireAuth = preferences.read(PASSWORD_REQUIRE_AUTH),
         fileManagerSortBy = preferences.read(FILE_MANAGER_SORT_BY),
         fileManagerSortDescending = preferences.read(FILE_MANAGER_SORT_DESCENDING),
-        lastUpdateCheckAt = preferences.read(LAST_UPDATE_CHECK_AT),
         clearLogsOnExit = preferences.read(CLEAR_LOGS_ON_EXIT),
         hideDeviceLogs = preferences.read(HIDE_DEVICE_LOGS),
     )
