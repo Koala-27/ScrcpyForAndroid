@@ -6,8 +6,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
-import java.io.InputStream
-import java.io.OutputStream
 import java.nio.file.Path
 import kotlin.time.Duration
 
@@ -207,32 +205,8 @@ object NativeAdbService {
         return snapshotConnection().openStream("shell:$command")
     }
 
-    suspend fun ensureConnectionResponsive() {
-        val conn = snapshotConnection()
-        try {
-            conn.shell("true")
-        } catch (error: Exception) {
-            mutex.withLock {
-                if (connection === conn) disconnectInternal()
-            }
-            throw IllegalStateException("ADB connection is no longer available", error)
-        }
-    }
-
     suspend fun push(localPath: Path, remotePath: String) {
         snapshotConnection().push(localPath.toFile().readBytes(), remotePath)
-    }
-
-    suspend fun push(input: InputStream, remotePath: String, unixMode: Int = 420) {
-        snapshotConnection().push(input, remotePath, unixMode)
-    }
-
-    suspend fun pull(remotePath: String): ByteArray {
-        return snapshotConnection().pull(remotePath)
-    }
-
-    suspend fun pull(remotePath: String, output: OutputStream) {
-        snapshotConnection().pull(remotePath, output)
     }
 
     suspend fun openAbstractSocket(name: String): AdbSocketStream {

@@ -240,29 +240,11 @@ class AppSettings(context: Context) : Settings(context, "AppSettings") {
             false,
         )
 
-        // Terminal
-        val TERMINAL_FONT_SIZE_SP = Pair(
-            floatPreferencesKey("terminal_font_size_sp"),
-            12f,
-        )
-        val TERMINAL_FONT_DISPLAY_NAME = Pair(
-            stringPreferencesKey("terminal_font_display_name"),
-            "",
-        )
-
         val PASSWORD_REQUIRE_AUTH = Pair(
             booleanPreferencesKey("password_require_auth"),
             true,
         )
 
-        val FILE_MANAGER_SORT_BY = Pair(
-            stringPreferencesKey("file_manager_sort_by"),
-            "NAME",
-        )
-        val FILE_MANAGER_SORT_DESCENDING = Pair(
-            booleanPreferencesKey("file_manager_sort_descending"),
-            false,
-        )
         val CLEAR_LOGS_ON_EXIT = Pair(
             booleanPreferencesKey("clear_logs_on_exit"),
             true,
@@ -323,14 +305,8 @@ class AppSettings(context: Context) : Settings(context, "AppSettings") {
         val adbMdnsLanDiscovery: Boolean,
         val adbAutoLoadAppListOnConnect: Boolean,
 
-        // Terminal
-        val terminalFontSizeSp: Float,
-        val terminalFontDisplayName: String,
-
         val passwordRequireAuth: Boolean,
 
-        val fileManagerSortBy: String,
-        val fileManagerSortDescending: Boolean,
         val clearLogsOnExit: Boolean,
         val hideDeviceLogs: Boolean,
     ) : Parcelable {
@@ -385,14 +361,8 @@ class AppSettings(context: Context) : Settings(context, "AppSettings") {
         bundleField(ADB_MDNS_LAN_DISCOVERY) { it.adbMdnsLanDiscovery },
         bundleField(ADB_AUTO_LOAD_APP_LIST_ON_CONNECT) { it.adbAutoLoadAppListOnConnect },
 
-        // Terminal
-        bundleField(TERMINAL_FONT_SIZE_SP) { it.terminalFontSizeSp },
-        bundleField(TERMINAL_FONT_DISPLAY_NAME) { it.terminalFontDisplayName },
-
         bundleField(PASSWORD_REQUIRE_AUTH) { it.passwordRequireAuth },
 
-        bundleField(FILE_MANAGER_SORT_BY) { it.fileManagerSortBy },
-        bundleField(FILE_MANAGER_SORT_DESCENDING) { it.fileManagerSortDescending },
         bundleField(CLEAR_LOGS_ON_EXIT) { it.clearLogsOnExit },
         bundleField(HIDE_DEVICE_LOGS) { it.hideDeviceLogs },
     )
@@ -452,13 +422,7 @@ class AppSettings(context: Context) : Settings(context, "AppSettings") {
         adbMdnsLanDiscovery = preferences.read(ADB_MDNS_LAN_DISCOVERY),
         adbAutoLoadAppListOnConnect = preferences.read(ADB_AUTO_LOAD_APP_LIST_ON_CONNECT),
 
-        // Terminal
-        terminalFontSizeSp = preferences.read(TERMINAL_FONT_SIZE_SP),
-        terminalFontDisplayName = preferences.read(TERMINAL_FONT_DISPLAY_NAME),
-
         passwordRequireAuth = preferences.read(PASSWORD_REQUIRE_AUTH),
-        fileManagerSortBy = preferences.read(FILE_MANAGER_SORT_BY),
-        fileManagerSortDescending = preferences.read(FILE_MANAGER_SORT_DESCENDING),
         clearLogsOnExit = preferences.read(CLEAR_LOGS_ON_EXIT),
         hideDeviceLogs = preferences.read(HIDE_DEVICE_LOGS),
     )

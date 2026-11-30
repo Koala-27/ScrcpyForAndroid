@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.SystemClock
-import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
@@ -21,9 +20,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Devices
-import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -99,46 +96,13 @@ import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
-import java.io.File
 import top.yukonga.miuix.kmp.blur.layerBackdrop as miuixLayerBackdrop
-
-private const val TERMINAL_FONT_RELATIVE_PATH = "terminal/font.ttf"
-
-private fun terminalFontFile(context: android.content.Context): File {
-    return File(context.filesDir, TERMINAL_FONT_RELATIVE_PATH)
-}
-
-private fun copyTerminalFontToPrivate(context: android.content.Context, uri: Uri) {
-    val target = terminalFontFile(context)
-    target.parentFile?.mkdirs()
-    context.contentResolver.openInputStream(uri).use { input ->
-        requireNotNull(input) { "无法读取字体文件" }
-        target.outputStream().use { output ->
-            input.copyTo(output)
-        }
-    }
-}
-
-private fun queryDisplayName(context: android.content.Context, uri: Uri): String? {
-    return context.contentResolver
-        .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-        ?.use { cursor ->
-            val columnIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-            if (columnIndex >= 0 && cursor.moveToFirst()) {
-                cursor.getString(columnIndex)
-            } else {
-                null
-            }
-        }
-}
 
 private enum class MainBottomTabDestination(
     val label: String,
     val icon: ImageVector,
 ) {
     Devices(label = "设备", icon = Icons.Rounded.Devices),
-    Terminal(label = "终端", icon = Icons.Rounded.Terminal),
-    Files(label = "文件", icon = Icons.Rounded.Folder),
     Settings(label = "设置", icon = Icons.Rounded.Settings);
 }
 
@@ -182,21 +146,16 @@ fun MainScreen() {
     }
     var pagerNavigationJob by remember { mutableStateOf<Job?>(null) }
     var isPagerNavigating by remember { mutableStateOf(false) }
-    val currentTab = tabs[selectedTabIndex]
+    val currentTab = tabs.getOrElse(selectedTabIndex) { MainBottomTabDestination.Devices }
     val rootBackStack = remember { mutableStateListOf<NavKey>(RootScreen.Home) }
     val currentRootScreen = rootBackStack.lastOrNull() as? RootScreen ?: RootScreen.Home
     var showReorderDevices by rememberSaveable { mutableStateOf(false) }
     var lastExitBackPressAtMs by rememberSaveable { mutableLongStateOf(0L) }
-    var fileTabCanNavigateUp by remember { mutableStateOf(false) }
-    var fileTabNavigateUp by remember { mutableStateOf<(() -> Boolean)?>(null) }
-    var terminalGestureLock by remember { mutableStateOf(false) }
     var devicePreviewGestureLock by remember { mutableStateOf(false) }
 
     // Scroll behaviors
     val devicesPageScrollBehavior = MiuixScrollBehavior(
         canScroll = { currentTab == MainBottomTabDestination.Devices })
-    val terminalPageScrollBehavior = MiuixScrollBehavior(
-        canScroll = { currentTab == MainBottomTabDestination.Terminal })
     val settingsPageScrollBehavior = MiuixScrollBehavior(
         canScroll = { currentTab == MainBottomTabDestination.Settings })
     val advancedPageScrollBehavior = MiuixScrollBehavior(
@@ -343,43 +302,6 @@ fun MainScreen() {
             )
         }
     }
-    val terminalFontDocumentPicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri: Uri? ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        taskScope.launch {
-            val result = runCatching {
-                val displayName = queryDisplayName(context, uri)
-                    ?.takeIf { it.isNotBlank() }
-                    ?: "font.ttf"
-                copyTerminalFontToPrivate(context, uri)
-                displayName
-            }
-            withContext(Dispatchers.Main) {
-                result.onSuccess { displayName ->
-                    asBundle = asBundle.copy(terminalFontDisplayName = displayName)
-                    snackbarController.show("终端字体导入成功")
-                }.onFailure { error ->
-                    snackbarController.show(
-                        "终端字体导入失败: ${error.message ?: error.javaClass.simpleName}"
-                    )
-                }
-            }
-        }
-    }
-    val terminalFontPicker = remember(terminalFontDocumentPicker) {
-        TerminalFontPicker {
-            terminalFontDocumentPicker.launch(
-                arrayOf(
-                    "font/ttf",
-                    "font/otf",
-                    "application/x-font-ttf",
-                    "application/x-font-otf",
-                    "*/*",
-                )
-            )
-        }
-    }
 
     // Derived flags
     val isFullscreenControlRoute = currentRootScreen is RootScreen.FullscreenControl
@@ -421,11 +343,6 @@ fun MainScreen() {
     fun handleBackNavigation() {
         when {
             rootBackStack.size > 1 -> rootNavigator.pop()
-
-            selectedTabIndex == MainBottomTabDestination.Files.ordinal
-                    && fileTabCanNavigateUp
-                    && fileTabNavigateUp?.invoke() == true
-                -> return
 
             selectedTabIndex != MainBottomTabDestination.Devices.ordinal
                 -> navigateToTab(MainBottomTabDestination.Devices)
@@ -533,11 +450,8 @@ fun MainScreen() {
                             .fillMaxSize()
                             .then(if (blurBackdrop != null) Modifier.miuixLayerBackdrop(blurBackdrop) else Modifier),
                     ) {
-                        val pagerGestureLocked =
-                            selectedTabIndex == MainBottomTabDestination.Terminal.ordinal
-                                    && terminalGestureLock
-                                    || selectedTabIndex == MainBottomTabDestination.Devices.ordinal
-                                    && devicePreviewGestureLock
+                        val pagerGestureLocked = currentTab == MainBottomTabDestination.Devices &&
+                                devicePreviewGestureLock
 
                         HorizontalPager(
                             modifier = Modifier
@@ -570,20 +484,6 @@ fun MainScreen() {
                                         },
                                     )
 
-                                    MainBottomTabDestination.Terminal -> TerminalScreen(
-                                        bottomInnerPadding = bottomInnerPadding,
-                                        isActive = selectedTabIndex == MainBottomTabDestination.Terminal.ordinal,
-                                        onTerminalGestureLockChanged = { locked ->
-                                            terminalGestureLock = locked
-                                        },
-                                    )
-
-                                    MainBottomTabDestination.Files -> FileManagerScreen(
-                                        bottomInnerPadding = bottomInnerPadding,
-                                        onCanNavigateUpChange = { fileTabCanNavigateUp = it },
-                                        onNavigateUpActionChange = { fileTabNavigateUp = it },
-                                    )
-
                                     MainBottomTabDestination.Settings -> SettingsScreen(
                                         scrollBehavior = settingsPageScrollBehavior,
                                         bottomInnerPadding = bottomInnerPadding,
@@ -604,7 +504,7 @@ fun MainScreen() {
                                     indication = null,
                                     onClick = {},
                                 ),
-                            selectedIndex = { selectedTabIndex },
+                            selectedIndex = { currentTab.ordinal },
                             onSelected = { index ->
                                 navigateToTab(tabs[index])
                             },
@@ -705,7 +605,6 @@ fun MainScreen() {
             LocalRootNavigator provides rootNavigator,
             LocalSnackbarController provides snackbarController,
             LocalServerPicker provides serverPicker,
-            LocalTerminalFontPicker provides terminalFontPicker,
         ) {
             NavDisplay(
                 entries = rootEntries,
@@ -719,14 +618,6 @@ class ServerPicker(
     val pick: () -> Unit,
 )
 
-class TerminalFontPicker(
-    val pick: () -> Unit,
-)
-
 val LocalServerPicker = staticCompositionLocalOf<ServerPicker> {
     error("No ServerPicker provided")
-}
-
-val LocalTerminalFontPicker = staticCompositionLocalOf<TerminalFontPicker> {
-    error("No TerminalFontPicker provided")
 }

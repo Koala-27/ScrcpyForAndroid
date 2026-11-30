@@ -24,8 +24,6 @@
   <img src="https://github.com/user-attachments/assets/a423cf0e-5514-423e-8daf-818add2b5558" height="300" alt="Recent Tasks" />
   <img src="https://github.com/user-attachments/assets/f1271cc7-ce45-46d2-8a01-0f4a367c0e4a" height="300" alt="Streaming" />
   <img src="https://github.com/user-attachments/assets/220fc973-f3b7-4bec-8733-95bbddf95a7a" height="300" alt="Scrcpy All Options" />
-  <img src="https://github.com/user-attachments/assets/6d4cff1b-1277-44e4-bcfa-18201738a703" height="300" alt="Terminal" />
-  <img src="https://github.com/user-attachments/assets/886ba6db-d6a7-4528-96fb-bb0ce4deb953" height="300" alt="Files" />
   <img src="https://github.com/user-attachments/assets/d3b29861-6e86-4301-9b1d-1f7836ad9b7e" height="300" alt="Settings" />
   <img src="https://github.com/user-attachments/assets/f513b7ba-0389-4176-8382-c1a08c4eba99" height="300" alt="Multi Touch Test" />
   <img src="https://github.com/user-attachments/assets/7a50bd1f-8095-4269-8e58-88316d86e3d8" height="300" alt="Virtual Buttons Reorder" />
@@ -52,8 +50,6 @@
   - 仅屏幕比例小于 16:9 的设备
 - 全屏下映射返回键到远程
 - 画中画
-- 双向文件传输
-- 流式 adb 终端
 - 内置录制
 
 ## 已知问题
@@ -76,13 +72,10 @@
 
 - 低版本安卓适配
   - 项目的 `minSdk` 为 26 / Android 8，98.4% 的设备都能成功安装上，只是出问题不管
-- 更多的文件操作，包括不限于 `删除`, `重命名` 等
-  - 可以长按复制路径去终端用 `rm`, `mv`
 - 录制的进一步优化
   - `MediaCodec` 限制太大，再继续做要引入 `ffmpeg`，ofc no way
 - ADB 安装应用 / adb install
   - 需要大改 JNI 的实现因此不做
-  - 可以推送文件之后使用终端安装或手动控制安装
 - 有线控制 / fastboot
   - 左转甲壳虫
 
@@ -111,9 +104,8 @@
 3. 码率只能拉到 40Mbps 嫌低
    - 每个 Slider 选项的标题都可以点开自己输入值
 
-4. 录制/下载的文件在哪
+4. 录制的文件在哪
    - /sdcard/Movies/Scrcpy/
-   - /sdcard/Download/Scrcpy/
 
 5. 横屏模式对左撇子不太友好
    - 右上角有按钮可以对调方向
@@ -145,7 +137,6 @@ specific abi:
 - 界面设计参考: [tiann/KernelSU/manager](https://github.com/tiann/KernelSU/tree/main/manager), [miuix/example](https://github.com/compose-miuix-ui/miuix/tree/main/example)
 - 画中画实现参考: [ClassicOldSong/moonlight-android](https://github.com/ClassicOldSong/moonlight-android)
 - 原生应用设置页跳转: [YifePlayte/WOMMO](https://github.com/YifePlayte/WOMMO)
-- 终端实现: [reapercanuk39/termux-kotlin-app](https://github.com/reapercanuk39/termux-kotlin-app) (仅 Apache 2.0 部分)
 
 ## License
 

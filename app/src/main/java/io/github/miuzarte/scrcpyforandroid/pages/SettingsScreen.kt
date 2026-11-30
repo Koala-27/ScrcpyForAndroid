@@ -1,6 +1,5 @@
 package io.github.miuzarte.scrcpyforandroid.pages
 
-import android.content.Context
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
@@ -57,7 +56,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
@@ -73,22 +71,11 @@ import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
 import top.yukonga.miuix.kmp.theme.ThemeColorSpec
 import top.yukonga.miuix.kmp.theme.ThemePaletteStyle
-import java.io.File
 import kotlin.math.roundToInt
 import android.provider.Settings as AndroidSettings
 
-private const val TERMINAL_FONT_RELATIVE_PATH = "terminal/font.ttf"
 private val monetPaletteStyleOptions = ThemePaletteStyle.entries.map { it.name }
 private val monetColorSpecOptions = ThemeColorSpec.entries.map { it.name }
-
-suspend fun clearTerminalFont(context: Context) =
-    withContext(Dispatchers.IO) {
-        val target = File(
-            context.filesDir,
-            TERMINAL_FONT_RELATIVE_PATH,
-        )
-        target.exists() && target.delete()
-    }
 
 @Composable
 fun SettingsScreen(
@@ -142,7 +129,6 @@ fun SettingsPage(
     val snackbar = LocalSnackbarController.current
     val navigator = LocalRootNavigator.current
     val serverPicker = LocalServerPicker.current
-    val terminalFontPicker = LocalTerminalFontPicker.current
     val isScrcpyStreaming = AppRuntime.scrcpy?.isStarted() == true
 
     val asBundleShared by appSettings.bundleState.collectAsState()
@@ -841,89 +827,6 @@ fun SettingsPage(
                         )
                     },
                 )
-            }
-        }
-
-        item {
-            SectionSmallTitle("终端")
-            Card {
-                SuperSlider(
-                    title = "终端字号",
-                    summary = "也可以在终端上双指缩放调整",
-                    value = asBundle.terminalFontSizeSp,
-                    onValueChange = {
-                        asBundle = asBundle.copy(
-                            terminalFontSizeSp = it.roundToInt().toFloat()
-                        )
-                    },
-                    valueRange = 1f..32f,
-                    steps = 32 - 1 - 1,
-                    unit = "sp",
-                    displayFormatter = { it.roundToInt().toString() },
-                    inputInitialValue = asBundle.terminalFontSizeSp.roundToInt().toString(),
-                    inputFilter = { input -> input.filter(Char::isDigit) },
-                    inputValueRange = 1f..32f,
-                    onInputConfirm = { input ->
-                        input.toIntOrNull()?.let {
-                            asBundle = asBundle.copy(
-                                terminalFontSizeSp = it.coerceIn(1, 32).toFloat()
-                            )
-                        }
-                    },
-                )
-                Column(
-                    modifier = Modifier.padding(vertical = UiSpacing.Large),
-                    verticalArrangement = Arrangement.spacedBy(UiSpacing.ContentVertical),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = UiSpacing.Large),
-                        verticalArrangement = Arrangement.spacedBy(UiSpacing.Medium),
-                    ) {
-                        Text(
-                            text = "自定义终端字体",
-                            fontWeight = FontWeight.Medium,
-                        )
-                        TextField(
-                            value = asBundle.terminalFontDisplayName,
-                            onValueChange = {},
-                            readOnly = true,
-                            label = "内置等宽字体",
-                            useLabelAsPlaceholder = true,
-                            modifier = Modifier.fillMaxWidth(),
-                            trailingIcon = {
-                                Row(modifier = Modifier.padding(end = UiSpacing.Medium)) {
-                                    if (asBundle.terminalFontDisplayName.isNotBlank()) {
-                                        IconButton(
-                                            onClick = {
-                                                scope.launch {
-                                                    val cleared = clearTerminalFont(context)
-                                                    asBundle = asBundle.copy(
-                                                        terminalFontDisplayName = ""
-                                                    )
-                                                    snackbar.show(
-                                                        if (cleared) "已恢复默认终端字体"
-                                                        else "当前没有可清除的自定义字体"
-                                                    )
-                                                }
-                                            },
-                                        ) {
-                                            Icon(
-                                                Icons.Rounded.Clear,
-                                                contentDescription = "清空",
-                                            )
-                                        }
-                                    }
-                                    IconButton(onClick = terminalFontPicker.pick) {
-                                        Icon(
-                                            Icons.Rounded.FileOpen,
-                                            contentDescription = "选择字体",
-                                        )
-                                    }
-                                }
-                            },
-                        )
-                    }
-                }
             }
         }
 
