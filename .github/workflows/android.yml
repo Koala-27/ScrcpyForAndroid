@@ -2,9 +2,7 @@ name: Android Build and Release
 
 on:
   workflow_dispatch:
-  push:
-    tags:
-      - "*"
+
 permissions:
   contents: write
 
