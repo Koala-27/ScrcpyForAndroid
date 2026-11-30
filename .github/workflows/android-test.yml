@@ -21,8 +21,10 @@ jobs:
           java-version: "21"
           cache: gradle
 
+      - uses: android-actions/setup-android@v4
+
       - name: Install Android build tools
-        run: sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;29.0.14206865"
+        run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "ndk;29.0.14206865" "cmake;3.22.1"
 
       - name: Build APKs and run unit tests
         run: bash gradlew --no-daemon assembleDebug testDebugUnitTest
